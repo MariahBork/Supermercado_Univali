@@ -531,12 +531,67 @@ void lerCompras() {
 }
 
 //MAIN
+
+//CATALOGO INICIAL
+// O programa abre com o mercado vazio se os arquivos .txt nao existirem,
+// e um mercado vazio nao tem o que vender. Esta rotina popula os 10 setores
+// com produtos de exemplo na primeira execucao, para o programa ser util
+// desde o comeco. Depois disso, produtos.txt manda.
+void carregarCatalogoInicial() {
+    if(totalProdutos > 0) return; // ja existe catalogo, nao mexe
+
+    struct ItemInicial { string nome; string setor; float qtd; float preco; };
+    ItemInicial catalogo[] = {
+        {"Banana Prata",        "Hortifruti", 40, 6.99},
+        {"Maca Fuji",           "Hortifruti", 30, 9.49},
+        {"Tomate Italiano",     "Hortifruti", 25, 7.29},
+        {"Alface Crespa",       "Hortifruti", 20, 3.99},
+        {"Picanha Bovina",      "Acougue",    15, 89.90},
+        {"Peito de Frango",     "Acougue",    30, 18.90},
+        {"Linguica Toscana",    "Acougue",    20, 24.90},
+        {"Queijo Mussarela",    "Frios",      20, 42.90},
+        {"Presunto Fatiado",    "Frios",      18, 34.90},
+        {"Requeijao Cremoso",   "Frios",      25, 12.90},
+        {"Arroz Tipo 1 5kg",    "Mercearia",  35, 27.90},
+        {"Feijao Carioca 1kg",  "Mercearia",  40, 8.49},
+        {"Oleo de Soja 900ml",  "Mercearia",  50, 7.29},
+        {"Cafe Torrado 500g",   "Mercearia",  30, 18.90},
+        {"Pao Frances",         "Padaria",    60, 0.90},
+        {"Pao de Queijo 1kg",   "Padaria",    15, 22.90},
+        {"Bolo de Cenoura",     "Padaria",    10, 16.90},
+        {"Refrigerante 2L",     "Bebidas",    45, 8.99},
+        {"Suco de Uva 1L",      "Bebidas",    30, 12.90},
+        {"Agua Mineral 1.5L",   "Bebidas",    60, 3.49},
+        {"Sabonete Glicerinado", "Higiene",   40, 3.99},
+        {"Shampoo 350ml",       "Higiene",    25, 19.90},
+        {"Papel Higienico 12",  "Higiene",    30, 24.90},
+        {"Panela Antiaderente", "Utensilios", 10, 79.90},
+        {"Jogo de Talheres 24", "Utensilios", 8,  49.90},
+        {"Caderno Universitario", "Papelaria", 35, 12.90},
+        {"Caneta Esferografica", "Papelaria", 80, 2.49},
+        {"Racao para Gato 1kg", "PetShop",    20, 29.90},
+        {"Osso para Cachorro",  "PetShop",    30, 9.90},
+    };
+
+    int n = sizeof(catalogo) / sizeof(catalogo[0]);
+    for(int i = 0; i < n && totalProdutos < MAX_PRODUTOS; i++) {
+        produtos[totalProdutos].nome       = catalogo[i].nome;
+        produtos[totalProdutos].setor      = catalogo[i].setor;
+        produtos[totalProdutos].quantidade = catalogo[i].qtd;
+        produtos[totalProdutos].preço      = catalogo[i].preco;
+        produtos[totalProdutos].vendidos   = 0;
+        totalProdutos++;
+    }
+    salvarProdutos();
+}
+
 int main() {
     cout << "Olá! Simbora para o supermercado!!" << endl << endl;
    
     lerProdutos(); //exibir
     lerSetores(); //exibir
     lerCompras(); //exibir
+    carregarCatalogoInicial(); //popula o mercado na primeira execucao
     
     loginUsuario(); //exibir
     

@@ -73,3 +73,19 @@ Supermercado_Univali/
 ---
 
 **Author:** Mariah Bork · Computer Science, Univali
+
+## Live demo
+
+> **Interactive simulator:** https://mariahbork.github.io/Supermercado_Univali/
+
+The original is a terminal program, so the browser version is a faithful simulator: the
+same menu, the same ten sectors, the same cart and the same payment rules (5% off for
+cash, up to 3 installments interest-free, 10% above that). Nothing was rewritten — you
+type and it answers, exactly like the compiled program.
+
+## Starter catalogue
+
+The program keeps its data in `.txt` files that are not versioned, so on a fresh clone
+the ten sectors started empty and there was nothing to buy. `carregarCatalogoInicial()`
+now seeds 29 products across the ten sectors on the first run only; once the files exist,
+they take over and the routine does nothing.

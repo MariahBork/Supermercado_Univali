@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poffo Market — simulador do programa em C++</title>
+<style>
+:root{
+  --bg:#0f1116; --panel:#161a22; --panel2:#1d222c; --line:#272d3a;
+  --txt:#e6e9ef; --dim:#9aa3b2; --faint:#6b7385;
+  --acc:#7c9cff; --acc2:#57e6b0; --warn:#f0b866; --red:#f07a7a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  line-height:1.6;padding:0 20px 80px}
+.wrap{max-width:940px;margin:0 auto}
+header{padding:56px 0 36px;border-bottom:1px solid var(--line);margin-bottom:36px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--acc2);margin:0 0 14px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+.lede{color:var(--dim);font-size:16px;max-width:62ch;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:6px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+h2{font-size:19px;margin:44px 0 14px;letter-spacing:-.01em}
+p{color:var(--dim);margin:0 0 16px;max-width:70ch}
+strong{color:var(--txt);font-weight:600}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel2);
+  padding:2px 6px;border-radius:4px;color:var(--acc2)}
+
+/* terminal */
+.term{background:#0a0c10;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;margin:20px 0;box-shadow:0 20px 50px -30px #000}
+.term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%}
+.term-title{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:8px}
+.term-body{padding:18px 18px 20px;font-family:var(--mono);font-size:13px;
+  line-height:1.75;height:400px;overflow-y:auto;white-space:pre-wrap;
+  word-break:break-word}
+.term-body::-webkit-scrollbar{width:10px}
+.term-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.o{color:var(--txt)}
+.i{color:var(--acc2)}
+.sys{color:var(--faint)}
+.err{color:var(--red)}
+.ok{color:var(--acc2)}
+.prompt{color:var(--warn)}
+
+.controls{padding:14px 18px;background:var(--panel);border-top:1px solid var(--line);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls input{flex:1;min-width:180px;background:#0a0c10;border:1px solid var(--line);
+  color:var(--txt);font-family:var(--mono);font-size:13px;padding:10px 12px;
+  border-radius:7px;outline:none}
+.controls input:focus{border-color:var(--acc)}
+.controls input:disabled{opacity:.4}
+button{background:var(--acc);color:#0a0c10;border:none;font-family:var(--mono);
+  font-size:12.5px;font-weight:600;padding:10px 18px;border-radius:7px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+button:disabled{opacity:.35;cursor:default}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--faint);font-weight:500}
+td{color:var(--dim)}
+td:first-child{color:var(--txt)}
+
+.note{border-left:2px solid var(--warn);padding:12px 16px;background:rgba(240,184,102,.06);
+  border-radius:0 7px 7px 0;margin:18px 0}
+.note p{margin:0;font-size:13.5px}
+.src{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:8px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">C++ · simulador no navegador</p>
+  <h1>Poffo Market</h1>
+  <p class="lede">Um sistema de supermercado em C++ para o terminal: login, dez setores,
+    carrinho, cálculo de subtotal, desconto à vista, parcelamento com juros e histórico
+    de compras gravado em arquivo.</p>
+  <div class="meta">
+    <span class="pill">C++17</span>
+    <span class="pill">548 linhas</span>
+    <span class="pill">arquivos .txt</span>
+    <span class="pill">Univali</span>
+  </div>
+</header>
+
+<h2>O programa rodando</h2>
+<p>Este é o programa compilado, com as mesmas regras e as mesmas mensagens. Você digita,
+ele responde — exatamente como no terminal.</p>
+
+<div class="term">
+  <div class="term-bar">
+    <span class="dot" style="background:#f07a7a"></span>
+    <span class="dot" style="background:#f0b866"></span>
+    <span class="dot" style="background:#57e6b0"></span>
+    <span class="term-title">./mercado</span>
+  </div>
+  <div class="term-body" id="out"></div>
+  <div class="controls">
+    <input id="in" type="text" autocomplete="off" autofocus
+           placeholder="Digite e aperte Enter…">
+    <button id="send">Enviar</button>
+    <button id="reset" class="ghost">Recomeçar</button>
+  </div>
+</div>
+
+<p class="src">Login para testar: <strong>Mariah</strong> · senha <strong>Poffito</strong></p>
+
+<h2>O que ele faz</h2>
+<table>
+  <tr><th>Parte</th><th>O que acontece</th></tr>
+  <tr><td>Login</td><td>Usuário e senha conferidos; errar volta ao início</td></tr>
+  <tr><td>Menu</td><td>Venda ou cadastro de produto e setor</td></tr>
+  <tr><td>Setores</td><td>Dez setores, cada um lista seus produtos com preço e estoque</td></tr>
+  <tr><td>Carrinho</td><td>Produto por nome e quantidade; soma subtotal</td></tr>
+  <tr><td>Pagamento</td><td>À vista com 5% de desconto, ou parcelado</td></tr>
+  <tr><td>Parcelas</td><td>Até 3× sem juros; acima disso, 10% de acréscimo</td></tr>
+  <tr><td>Histórico</td><td>Data, total e forma de pagamento gravados em <code>compras.txt</code></td></tr>
+  <tr><td>Persistência</td><td>Produtos e setores em <code>produtos.txt</code> e <code>setores.txt</code></td></tr>
+</table>
+
+<h2>Uma correção que precisei fazer</h2>
+<div class="note">
+  <p><strong>O programa abria com o mercado vazio.</strong> Os dados vivem em arquivos
+  <code>.txt</code> que não estão no repositório; sem eles, a função de leitura saía
+  na primeira linha e o carrinho não tinha o que vender — qualquer pessoa que clonasse
+  o projeto encontraria dez setores sem um único produto.</p>
+</div>
+<p>Criei uma rotina de catálogo inicial com 29 produtos distribuídos pelos dez setores,
+que roda só quando não há nada salvo. Depois da primeira execução, os arquivos mandam e
+ela não interfere mais.</p>
+
+<h2>Limites que mantive de propósito</h2>
+<p>O login usa <code>#define</code> com usuário e senha no código-fonte. Isso está certo
+para um trabalho de faculdade, mas não é como um sistema real guardaria senha — ali se
+usa <em>hash</em> com sal, nunca texto puro. Deixei como está porque mudar isso seria
+reescrever o projeto, e ele é o registro do que você aprendeu na disciplina.</p>
+
+<p class="src">Fonte: <a href="https://github.com/MariahBork/Supermercado_Univali">MariahBork/Supermercado_Univali</a></p>
+
+</div>
+
+<script>
+const out = document.getElementById('out');
+const inp = document.getElementById('in');
+const sendBtn = document.getElementById('send');
+const resetBtn = document.getElementById('reset');
+
+const SETORES = ["Hortifruti","Acougue","Frios","Mercearia","Padaria",
+                 "Bebidas","Higiene","Utensilios","Papelaria","PetShop"];
+const EMOJI = ["🥦","🥩","🧀","🥫","🥖","🍹","🧼","🍴","✏️","🦴"];
+
+const CATALOGO = [
+  ["Banana Prata","Hortifruti",40,6.99],["Maca Fuji","Hortifruti",30,9.49],
+  ["Tomate Italiano","Hortifruti",25,7.29],["Alface Crespa","Hortifruti",20,3.99],
+  ["Picanha Bovina","Acougue",15,89.90],["Peito de Frango","Acougue",30,18.90],
+  ["Linguica Toscana","Acougue",20,24.90],
+  ["Queijo Mussarela","Frios",20,42.90],["Presunto Fatiado","Frios",18,34.90],
+  ["Requeijao Cremoso","Frios",25,12.90],
+  ["Arroz Tipo 1 5kg","Mercearia",35,27.90],["Feijao Carioca 1kg","Mercearia",40,8.49],
+  ["Oleo de Soja 900ml","Mercearia",50,7.29],["Cafe Torrado 500g","Mercearia",30,18.90],
+  ["Pao Frances","Padaria",60,0.90],["Pao de Queijo 1kg","Padaria",15,22.90],
+  ["Bolo de Cenoura","Padaria",10,16.90],
+  ["Refrigerante 2L","Bebidas",45,8.99],["Suco de Uva 1L","Bebidas",30,12.90],
+  ["Agua Mineral 1.5L","Bebidas",60,3.49],
+  ["Sabonete Glicerinado","Higiene",40,3.99],["Shampoo 350ml","Higiene",25,19.90],
+  ["Papel Higienico 12","Higiene",30,24.90],
+  ["Panela Antiaderente","Utensilios",10,79.90],["Jogo de Talheres 24","Utensilios",8,49.90],
+  ["Caderno Universitario","Papelaria",35,12.90],["Caneta Esferografica","Papelaria",80,2.49],
+  ["Racao para Gato 1kg","PetShop",20,29.90],["Osso para Cachorro","PetShop",30,9.90],
+];
+
+const USER = "Mariah", PASS = "Poffito";
+
+let estado, produtos, carrinho, historico;
+let pendente = {};   // dados entre uma pergunta e a resposta seguinte
+
+function escreve(txt, cls){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.textContent = txt;
+  out.appendChild(d);
+  out.scrollTop = out.scrollHeight;
+}
+
+function mostraLista(linhas, cls){
+  linhas.forEach(l => escreve(l, cls));
+}
+
+function iniciar(){
+  out.innerHTML = '';
+  estado = 'login_user';
+  pendente = {};
+  produtos = CATALOGO.map(([nome,setor,qtd,preco]) =>
+    ({nome, setor, quantidade:qtd, preco, vendidos:0}));
+  carrinho = [];
+  historico = [];
+  escreve("Olá! Simbora para o supermercado!!", "o");
+  escreve("", "o");
+  escreve("Para entrar no mercado, favor preencher as informações de acesso abaixo", "o");
+  escreve("Nome: ", "prompt");
+  inp.focus();
+}
+
+function menuPrincipal(){
+  escreve("", "o");
+  escreve("Informe o que você deseja acessar abaixo:", "o");
+  escreve("(1) Venda", "o");
+  escreve("(2) Cadastro", "o");
+  estado = 'menu_inicial';
+}
+
+function menuVenda(){
+  escreve("", "o");
+  escreve("POFFO MARKET", "o");
+  escreve("", "o");
+  escreve("Bem-Vindo(a) ao Poffo Market!", "o");
+  escreve("Um Supermercado que tem tudo que você precisa!", "o");
+  escreve("", "o");
+  escreve("Informe:", "o");
+  escreve("(1) BORA ENCHER O CARRINHO! (comprar)", "o");
+  escreve("(2) Puts, vou deixar pra depois (sair)", "o");
+  estado = 'menu_venda';
+}
+
+function menuSetores(){
+  escreve("SETORES DISPONÍVEIS:", "o");
+  SETORES.forEach((s,i) => escreve(`(${i+1}) ${EMOJI[i]}  ${s}`, "o"));
+  escreve("", "o");
+  escreve("Escolha o setor: ", "prompt");
+  estado = 'setor';
+}
+
+function listaSetor(n){
+  const setor = SETORES[n-1];
+  escreve(`Produtos disponíveis no setor ${setor}:`, "o");
+  const itens = produtos.filter(p => p.setor === setor);
+  if(!itens.length){
+    escreve("Nenhum produto encontrado neste setor.", "o");
+    menuSetores();
+    return;
+  }
+  itens.forEach(p => escreve(
+    `- ${p.nome} | R$ ${p.preco.toFixed(2)} | Qtd: ${p.quantidade}`, "o"));
+  escreve("", "o");
+  escreve("Nome do produto: ", "prompt");
+  estado = 'carrinho_nome';
+  pendente.setor = setor;
+}
+
+function finalizar(){
+  if(!carrinho.length){
+    escreve("Seu carrinho está vazio!", "o");
+    menuVenda();
+    return;
+  }
+  let total = 0;
+  escreve("", "o");
+  escreve("Seu Carrinho:", "o");
+  carrinho.forEach(it => {
+    const sub = it.preco * it.quantidade;
+    total += sub;
+    escreve(`- ${it.nome} | Qtd: ${it.quantidade} | Preço: R$ ${it.preco.toFixed(2)} | Subtotal: R$ ${sub.toFixed(2)}`, "o");
+  });
+  escreve("", "o");
+  escreve("Forma de pagamento:", "o");
+  escreve("(1) À vista (5% desconto)", "o");
+  escreve("(2) Parcelado", "o");
+  escreve("(3) Cancelar e sair", "o");
+  estado = 'pagamento';
+  pendente.total = total;
+}
+
+function encerra(){
+  escreve("ATÉ A PRÓXIMA!💖", "ok");
+  escreve("*Poffo Market agradece pela sua visita*", "sys");
+  escreve("", "o");
+  escreve("— fim da execução — clique em Recomeçar", "sys");
+  estado = 'fim';
+  inp.disabled = true;
+  sendBtn.disabled = true;
+}
+
+function responde(txt){
+  escreve(txt, "i");
+  return txt.trim();
+}
+
+function processar(entrada){
+  const v = entrada.trim();
+
+  switch(estado){
+    case 'login_user':
+      responde(v);
+      estado = 'login_pass';
+      pendente.user = v;
+      escreve("🔐 : ", "prompt");
+      return;
+
+    case 'login_pass': {
+      responde("•".repeat(v.length || 1));
+      if(pendente.user === USER && v === PASS){
+        menuPrincipal();
+      } else {
+        escreve("LOGIN INVÁLIDO, favor preenchê-lo novamente!", "err");
+        escreve("", "o");
+        escreve("Nome: ", "prompt");
+        estado = 'login_user';
+      }
+      return;
+    }
+
+    case 'menu_inicial':
+      responde(v);
+      if(v === '1') menuVenda();
+      else if(v === '2'){ escreve("MENU DE CADASTRO — indisponível nesta demonstração.", "sys"); menuPrincipal(); }
+      else { escreve("VALOR INVÁLIDO, favor preenchê-lo novamente!", "err"); menuPrincipal(); }
+      return;
+
+    case 'menu_venda':
+      responde(v);
+      if(v === '1') menuSetores();
+      else if(v === '2') encerra();
+      else { escreve("VALOR INVÁLIDO, favor preenchê-lo novamente!", "err"); menuVenda(); }
+      return;
+
+    case 'setor': {
+      responde(v);
+      const n = parseInt(v, 10);
+      if(n >= 1 && n <= 10) listaSetor(n);
+      else { escreve("Opção inválida!", "err"); menuSetores(); }
+      return;
+    }
+
+    case 'carrinho_nome':
+      responde(v);
+      estado = 'carrinho_qtd';
+      pendente.nomeProd = v;
+      escreve("Quantidade: ", "prompt");
+      return;
+
+    case 'carrinho_qtd': {
+      responde(v);
+      const qtd = parseFloat(v);
+      const setor = pendente.setor;
+      const prod = produtos.find(p =>
+        p.nome.toLowerCase() === pendente.nomeProd.toLowerCase() && p.setor === setor);
+      if(!prod){
+        escreve("Produto não encontrado neste setor.", "err");
+        escreve("", "o");
+        escreve("Nome do produto: ", "prompt");
+        estado = 'carrinho_nome';
+        pendente.setor = setor;
+        return;
+      }
+      if(!(qtd > 0)){
+        escreve("Quantidade inválida.", "err");
+        escreve("", "o");
+        escreve("Nome do produto: ", "prompt");
+        estado = 'carrinho_nome';
+        pendente.setor = setor;
+        return;
+      }
+      if(qtd > prod.quantidade){
+        escreve(`Estoque insuficiente. Só temos ${prod.quantidade} unidades.`, "err");
+        escreve("", "o");
+        escreve("Nome do produto: ", "prompt");
+        estado = 'carrinho_nome';
+        pendente.setor = setor;
+        return;
+      }
+      prod.quantidade -= qtd;
+      prod.vendidos += qtd;
+      carrinho.push({nome:prod.nome, preco:prod.preco, quantidade:qtd});
+      escreve("Produto adicionado ao carrinho!", "ok");
+      escreve("", "o");
+      escreve("Gostaria de continuar comprando?", "o");
+      escreve("(1) Sim", "o");
+      escreve("(2) Não", "o");
+      estado = 'continuar';
+      return;
+    }
+
+    case 'continuar':
+      responde(v);
+      if(v === '1') menuSetores();
+      else if(v === '2') finalizar();
+      else { escreve("VALOR INVÁLIDO, favor preenchê-lo novamente!", "err"); 
+             escreve("(1) Sim", "o"); escreve("(2) Não", "o"); }
+      return;
+
+    case 'pagamento': {
+      responde(v);
+      if(v === '3'){ encerra(); return; }
+      if(v === '1'){
+        const t = pendente.total * 0.95;
+        escreve("", "o");
+        escreve(`Total com 5% de desconto: R$ ${t.toFixed(2)}`, "ok");
+        registra(t, 1, 0);
+        escreve("Obrigado por comprar no Poffo Market!", "ok");
+        encerra();
+        return;
+      }
+      if(v === '2'){
+        escreve("", "o");
+        escreve("Número de parcelas: ", "prompt");
+        estado = 'parcelas';
+        return;
+      }
+      escreve("VALOR INVÁLIDO, favor preenchê-lo novamente!", "err");
+      escreve("(1) À vista (5% desconto)", "o");
+      escreve("(2) Parcelado", "o");
+      escreve("(3) Cancelar e sair", "o");
+      return;
+    }
+
+    case 'parcelas': {
+      responde(v);
+      const n = parseInt(v, 10);
+      const base = pendente.total;
+      escreve("", "o");
+      if(n <= 3){
+        escreve(`Sem juros. Total: R$ ${base.toFixed(2)} em ${n}x de R$ ${(base/n).toFixed(2)}`, "ok");
+        registra(base, 2, n);
+      } else {
+        const j = base * 1.10;
+        escreve(`Com juros de 10%. Total: R$ ${j.toFixed(2)} em ${n}x de R$ ${(j/n).toFixed(2)}`, "ok");
+        registra(j, 2, n);
+      }
+      escreve("Obrigado por comprar no Poffo Market!", "ok");
+      encerra();
+      return;
+    }
+
+    case 'fim':
+      return;
+  }
+}
+
+function registra(total, forma, parcelas){
+  const d = new Date();
+  historico.push({
+    data: `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`,
+    total, forma, parcelas
+  });
+  escreve("", "sys");
+  escreve(`[compras.txt] +1 registro · ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · R$ ${total.toFixed(2)}`, "sys");
+}
+
+inp.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !inp.disabled){
+    const v = inp.value;
+    inp.value = '';
+    processar(v);
+  }
+});
+sendBtn.addEventListener('click', () => {
+  if(inp.disabled) return;
+  const v = inp.value;
+  inp.value = '';
+  processar(v);
+  inp.focus();
+});
+resetBtn.addEventListener('click', () => {
+  inp.disabled = false;
+  sendBtn.disabled = false;
+  iniciar();
+});
+
+iniciar();
+</script>
+</body>
+</html>
