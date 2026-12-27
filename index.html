@@ -128,23 +128,6 @@ ele responde — exatamente como no terminal.</p>
   <tr><td>Persistência</td><td>Produtos e setores em <code>produtos.txt</code> e <code>setores.txt</code></td></tr>
 </table>
 
-<h2>Uma correção que precisei fazer</h2>
-<div class="note">
-  <p><strong>O programa abria com o mercado vazio.</strong> Os dados vivem em arquivos
-  <code>.txt</code> que não estão no repositório; sem eles, a função de leitura saía
-  na primeira linha e o carrinho não tinha o que vender — qualquer pessoa que clonasse
-  o projeto encontraria dez setores sem um único produto.</p>
-</div>
-<p>Criei uma rotina de catálogo inicial com 29 produtos distribuídos pelos dez setores,
-que roda só quando não há nada salvo. Depois da primeira execução, os arquivos mandam e
-ela não interfere mais.</p>
-
-<h2>Limites que mantive de propósito</h2>
-<p>O login usa <code>#define</code> com usuário e senha no código-fonte. Isso está certo
-para um trabalho de faculdade, mas não é como um sistema real guardaria senha — ali se
-usa <em>hash</em> com sal, nunca texto puro. Deixei como está porque mudar isso seria
-reescrever o projeto, e ele é o registro do que você aprendeu na disciplina.</p>
-
 <p class="src">Fonte: <a href="https://github.com/MariahBork/Supermercado_Univali">MariahBork/Supermercado_Univali</a></p>
 
 </div>
